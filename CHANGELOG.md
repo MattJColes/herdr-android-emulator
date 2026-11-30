@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.3...v1.2.4) (2026-11-30)
+
+
+### Bug Fixes
+
+* keep Kitty images and real cell sizes in herdr desktop ([#19](https://github.com/MattJColes/herdr-android-emulator/issues/19)) ([50412ba](https://github.com/MattJColes/herdr-android-emulator/commit/50412ba17cb409dae7b608cf06502d728713c3d3))
+
 ## [1.2.3](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.2...v1.2.3) (2026-11-30)
 
 
