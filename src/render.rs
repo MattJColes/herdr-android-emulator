@@ -244,10 +244,16 @@ mod tests {
         let status = dir.join("herdr-app");
         std::fs::write(&status, "#!/bin/sh\nprintf '%s\\n' '{\"font_size\":14,\"zoom\":1}'\n").unwrap();
         std::fs::set_permissions(&status, std::fs::Permissions::from_mode(0o755)).unwrap();
-        let mut child = Command::new("/usr/bin/script")
-            .args(["-q", "/dev/null"])
-            .arg(std::env::current_exe().unwrap())
-            .args(["--exact", "render::tests::herdr_uses_reported_cell_size", "--nocapture"])
+        // Run detect in a pty: BSD script takes the command after the file, util-linux takes -c.
+        let exe = std::env::current_exe().unwrap();
+        let test = ["--exact", "render::tests::herdr_uses_reported_cell_size", "--nocapture"];
+        let mut script = Command::new("/usr/bin/script");
+        if cfg!(target_os = "linux") {
+            script.args(["-qec", &format!("'{}' {}", exe.display(), test.join(" ")), "/dev/null"]);
+        } else {
+            script.args(["-q", "/dev/null"]).arg(&exe).args(test);
+        }
+        let mut child = script
             .env(CHILD, "1")
             .env("HC_TERMINAL_ID", "test")
             .env("PATH", format!("{}:{}", dir.display(), std::env::var("PATH").unwrap_or_default()))
