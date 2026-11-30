@@ -65,6 +65,14 @@ pub fn parse_kitty_reply(buf: &[u8]) -> bool {
     String::from_utf8_lossy(buf).contains("\x1b_Gi=31;OK")
 }
 
+/// Cells from herdr desktop's font size (measured 8.4x22 px at 14 pt), for when the terminal doesn't reply.
+fn desktop_cells() -> Option<Cells> {
+    let out = std::process::Command::new("herdr-app").arg("status").stdin(std::process::Stdio::null()).output().ok()?;
+    let st: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
+    let fs = st["font_size"].as_f64()? * st["zoom"].as_f64().unwrap_or(1.0);
+    Some(Cells::from_px(fs * 0.6, fs * 22.0 / 14.0))
+}
+
 /// Read terminal replies until DA1 arrives or `timeout` passes, without leaving a reader
 /// behind: a thread blocked on stdin would later swallow the user's keys and clicks.
 fn read_replies(timeout: Duration) -> Vec<u8> {
@@ -98,19 +106,24 @@ fn read_replies(timeout: Duration) -> Vec<u8> {
 
 /// Ask for cell size and Kitty support in one round trip. DA1 (`CSI c`) goes last because
 /// every terminal answers it, so the read ends as soon as the others would have arrived.
-fn query_terminal() -> (Cells, bool) {
+fn query_terminal() -> (Option<Cells>, bool) {
     let mut out = stdout();
     let probe = "\x1b[16t\x1b_Gi=31,s=1,v=1,a=q,t=d,f=24;AAAA\x1b\\\x1b[c";
     if write!(out, "{probe}").and_then(|_| out.flush()).is_err() {
-        return (Cells::FALLBACK, false);
+        return (None, false);
     }
     let buf = read_replies(Duration::from_millis(500));
-    (parse_cell_reply(&buf).map(|(w, h)| Cells::from_px(w, h)).unwrap_or(Cells::FALLBACK), parse_kitty_reply(&buf))
+    (parse_cell_reply(&buf).map(|(w, h)| Cells::from_px(w, h)), parse_kitty_reply(&buf))
 }
 
 /// Cell metrics and the renderer to use; `view_renderer` / `cell_aspect` override.
 pub fn detect(cfg: &Config) -> (Cells, Renderer) {
-    let (mut cells, kitty) = query_terminal();
+    let (cells, kitty) = query_terminal();
+    // herdr desktop always draws Kitty images, but a view can miss its replies when it starts;
+    // then estimate cells from the app's font size rather than the generic fallback.
+    let desktop = std::env::var_os("HC_TERMINAL_ID").is_some();
+    let mut cells = cells.or_else(|| desktop.then(desktop_cells).flatten()).unwrap_or(Cells::FALLBACK);
+    let kitty = kitty || desktop;
     if let Some(k) = cfg.cell_aspect.filter(|k| *k > 0.5 && *k < 5.0) {
         cells.h = cells.w * k;
     }
@@ -224,6 +237,18 @@ mod tests {
 
     #[test]
     fn herdr_uses_reported_cell_size() {
+        detect_in_herdr_desktop("herdr_uses_reported_cell_size", b"\x1b[6;36;16t\x1b_Gi=31;OK\x1b\\\x1b[?62c", (16.0, 36.0));
+    }
+
+    #[test]
+    fn herdr_without_replies_estimates_cells_and_uses_kitty() {
+        // Only DA1 comes back: cells come from the 14 pt font size, and Kitty still draws.
+        detect_in_herdr_desktop("herdr_without_replies_estimates_cells_and_uses_kitty", b"\x1b[?62c", (14.0 * 0.6, 22.0));
+    }
+
+    /// Run `detect` as herdr desktop would, in a pty that answers the probe with `reply`,
+    /// with `herdr-app status` reporting a 14 pt font; it must pick `want` cells and Kitty.
+    fn detect_in_herdr_desktop(name: &str, reply: &'static [u8], want: (f64, f64)) {
         use std::os::unix::fs::PermissionsExt;
         use std::process::{Command, Stdio};
         use std::time::Instant;
@@ -233,20 +258,20 @@ mod tests {
             crossterm::terminal::enable_raw_mode().unwrap();
             let (cells, renderer) = detect(&Config::default());
             crossterm::terminal::disable_raw_mode().unwrap();
-            assert_eq!(cells, Cells::from_px(16.0, 36.0));
+            assert_eq!(cells, Cells::from_px(want.0, want.1));
             assert_eq!(renderer, Renderer::Kitty);
             return;
         }
 
-        // Keep a successful legacy status reply available: it must not replace terminal metrics.
-        let dir = std::env::temp_dir().join(format!("herdr-cell-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("herdr-cell-test-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let status = dir.join("herdr-app");
         std::fs::write(&status, "#!/bin/sh\nprintf '%s\\n' '{\"font_size\":14,\"zoom\":1}'\n").unwrap();
         std::fs::set_permissions(&status, std::fs::Permissions::from_mode(0o755)).unwrap();
         // Run detect in a pty: BSD script takes the command after the file, util-linux takes -c.
         let exe = std::env::current_exe().unwrap();
-        let test = ["--exact", "render::tests::herdr_uses_reported_cell_size", "--nocapture"];
+        let filter = format!("render::tests::{name}");
+        let test = ["--exact", &filter, "--nocapture"];
         let mut script = Command::new("/usr/bin/script");
         if cfg!(target_os = "linux") {
             script.args(["-qec", &format!("'{}' {}", exe.display(), test.join(" ")), "/dev/null"]);
@@ -269,7 +294,7 @@ mod tests {
             while output.read(&mut byte).unwrap_or(0) > 0 {
                 buf.push(byte[0]);
                 if buf.ends_with(b"\x1b[c") {
-                    input.write_all(b"\x1b[6;36;16t\x1b_Gi=31;OK\x1b\\\x1b[?62c").unwrap();
+                    input.write_all(reply).unwrap();
                     input.flush().unwrap();
                 }
             }
