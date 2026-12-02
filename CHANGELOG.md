@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.5](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.4...v1.2.5) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** Bump the cargo-minor-and-patch group with 2 updates ([#21](https://github.com/MattJColes/herdr-android-emulator/issues/21)) ([8f9d3c2](https://github.com/MattJColes/herdr-android-emulator/commit/8f9d3c26b2b2f880879d08604a6080885e571074))
+
 ## [1.2.4](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.3...v1.2.4) (2026-11-30)
 
 
