@@ -151,7 +151,7 @@ enum Cmd {
     /// The live view (herdr runs this in the pane).
     #[command(hide = true)]
     Pane,
-    /// herdr desktop's + menu entry: move into a split beside the agent, then run the view.
+    /// Split the view in the tab that opened herdr desktop's + menu.
     #[command(hide = true)]
     MenuOpen,
     /// Run the Supervisor for an AVD (started by `boot`).
@@ -484,7 +484,7 @@ fn run(cli: Cli) -> R<()> {
         Cmd::Pane => view::run(cfg, cli.device.as_deref(), cli.owner.clone())?,
         Cmd::MenuOpen => {
             // Moved: this tab closes and the view runs in the new split instead.
-            if !host::split_beside_agent().unwrap_or(false) {
+            if !host::split_beside_opener().unwrap_or(false) {
                 view::run(cfg, cli.device.as_deref(), None)?;
             }
         }

@@ -53,7 +53,7 @@ herdr shows the commands the plugin will run, then builds it with `cargo build -
 
 1. Links `herdr-android` into `~/.local/bin`.
 2. Runs `herdr-android install-sdk`. This does nothing if you already have an SDK with an AVD, for example from Android Studio. Otherwise it downloads a few GB the first time.
-3. Runs `herdr-android install-agents`, which installs a `herdr-android` skill or instructions for Claude Code, Codex, OpenCode and Pi, whichever you have. It also adds **Android** to herdr desktop's + menu.
+3. Runs `herdr-android install-agents`, which installs a `herdr-android` skill or instructions for Claude Code, Codex, OpenCode and Pi, whichever you have. It also adds **Android** to herdr desktop's + menu, where it opens in a split in the current tab.
 
 If a step fails, for example because no JDK 17+ is found, the install still finishes and prints the fix; run that command again afterwards. With herdr desktop installed, herdr also re-runs `install-agents` each time it starts. `herdr-android uninstall` takes the agent setup back out.
 
