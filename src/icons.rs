@@ -93,7 +93,7 @@ fn draw(icon: Icon, fg: Rgb, pill: Option<Rgb>, w: u32, h: u32, scale: f32) -> R
         hex(fg),
         icon.body()
     );
-    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default())?;
+    let tree = usvg::Tree::from_str(&svg, &usvg::Options::default(), &usvg::Resolvers::default())?;
     let mut pixmap = tiny_skia::Pixmap::new(w.max(1), h.max(1)).ok_or("bad icon size")?;
     resvg::render(&tree, tiny_skia::Transform::identity(), &mut pixmap.as_mut());
     Ok(pixmap.encode_png()?)
