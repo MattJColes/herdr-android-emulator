@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.6](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.5...v1.2.6) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** Bump resvg from 0.50.0 to 0.51.0 ([#25](https://github.com/MattJColes/herdr-android-emulator/issues/25)) ([b8c596f](https://github.com/MattJColes/herdr-android-emulator/commit/b8c596fe87cc38c29e8bd9f11f86329075dba9ed))
+* **deps:** Bump the actions group with 2 updates ([#23](https://github.com/MattJColes/herdr-android-emulator/issues/23)) ([514b922](https://github.com/MattJColes/herdr-android-emulator/commit/514b92216d0a75b0dec33e56a34f87535e13d010))
+* **deps:** Bump the cargo-minor-and-patch group with 6 updates ([#24](https://github.com/MattJColes/herdr-android-emulator/issues/24)) ([86f566d](https://github.com/MattJColes/herdr-android-emulator/commit/86f566d26476302216a5839d1ae9c0215d2e8906))
+* open the + menu view in the current tab and space ([#27](https://github.com/MattJColes/herdr-android-emulator/issues/27)) ([d78714d](https://github.com/MattJColes/herdr-android-emulator/commit/d78714d3f9debac7e720d233afe3b18d40e1f2a8))
+
 ## [1.2.5](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.4...v1.2.5) (2026-12-02)
 
 
