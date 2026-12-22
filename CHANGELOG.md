@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.7](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.6...v1.2.7) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** Bump googleapis/release-please-action from 5.0.2 to 5.0.4 in the actions group ([#28](https://github.com/MattJColes/herdr-android-emulator/issues/28)) ([28f2053](https://github.com/MattJColes/herdr-android-emulator/commit/28f20539b04600a916f5626dd223ef215844fff9))
+* **deps:** Bump the cargo-minor-and-patch group with 3 updates ([#29](https://github.com/MattJColes/herdr-android-emulator/issues/29)) ([66144ae](https://github.com/MattJColes/herdr-android-emulator/commit/66144ae760093df6f23c2d81509ff60295ae1a6b))
+
 ## [1.2.6](https://github.com/MattJColes/herdr-android-emulator/compare/v1.2.5...v1.2.6) (2026-12-22)
 
 
