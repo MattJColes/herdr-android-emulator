@@ -118,7 +118,7 @@ impl Placed {
     /// Pane cell -> device pixel, if the cell is on the image.
     fn pixel_at(&self, col: u16, row: u16, screen: (f64, f64)) -> Option<(f64, f64)> {
         let (x, y) = (col.checked_sub(self.left)?, row.checked_sub(TOP)?);
-        (x < self.cols && y < self.rows).then(|| ((x as f64 + 0.5) / self.cols as f64 * screen.0, (y as f64 + 0.5) / self.rows as f64 * screen.1))
+        (x < self.cols && y < self.rows).then_some(((x as f64 + 0.5) / self.cols as f64 * screen.0, (y as f64 + 0.5) / self.rows as f64 * screen.1))
     }
 }
 
